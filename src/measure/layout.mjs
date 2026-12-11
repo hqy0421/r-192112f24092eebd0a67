@@ -15,6 +15,25 @@ function visibleIn(rect, frame) {
   return rect.height > 0 && rect.bottom > frame.top && rect.top < frame.bottom
 }
 
+function regionOverflow(card) {
+  // 横滚发生在展签内部的滚动窗（如表格横移区），外层卡片自身并不溢出，
+  // 因此逐区读取 scrollWidth/clientWidth 才能发现需要横移的内层区域。
+  const regions = []
+  for (const region of card.querySelectorAll('[data-region]')) {
+    const overflow = region.scrollWidth - region.clientWidth
+    if (overflow > 1) {
+      regions.push({
+        key: region.dataset.region,
+        label: region.dataset.regionLabel ?? region.dataset.region,
+        pixels: round(overflow),
+        clientWidth: region.clientWidth,
+        scrollWidth: region.scrollWidth
+      })
+    }
+  }
+  return regions
+}
+
 export function readLayout(board) {
   const reference = board.frame.getBoundingClientRect()
   const lanes = new Map()
@@ -32,9 +51,18 @@ export function readLayout(board) {
       lane,
       ...relRect(rect, reference),
       onScreen: visibleIn(rect, reference),
-      overflow: Math.max(0, card.scrollWidth - cardWidth)
+      overflow: Math.max(0, card.scrollWidth - cardWidth),
+      regions: regionOverflow(card)
     }
-    if (item.overflow > 1) clipped.push({ id, lane, pixels: item.overflow })
+    clipped.push(...item.regions.map(region => ({
+      id,
+      lane,
+      region: region.key,
+      regionLabel: region.label,
+      pixels: region.pixels,
+      clientWidth: region.clientWidth,
+      scrollWidth: region.scrollWidth
+    })))
     cards.push(item)
     lanes.set(lane, (lanes.get(lane) ?? 0) + 1)
   }

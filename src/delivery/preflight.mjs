@@ -43,6 +43,7 @@ export function overflowList(board) {
     width: view.width,
     spots: view.clipped.map(item => ({
       ...item,
+      ref: item.id + '|' + item.region,
       title: board.card(item.id)?.querySelector('h3').textContent ?? item.id
     }))
   }

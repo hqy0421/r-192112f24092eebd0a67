@@ -18,6 +18,11 @@ export class DeliveryDesk {
   }
 
   refresh() {
+    // 溢出定位依赖实时版面，应用来稿后若面板仍开着就按新尺寸重测，
+    // 让窄版/标准版切换后的横移程度变化直接反映在同一面板上。
+    if (this.result?.type === 'overflow') {
+      this.result = { type: 'overflow', value: overflowList(this.board) }
+    }
     showDelivery(this.ui, this.result)
   }
 
@@ -85,9 +90,15 @@ export class DeliveryDesk {
       case 'overflow-report':
         this.display('overflow', overflowList(this.board))
         break
-      case 'locate-overflow':
-        this.board.goToId(id)
+      case 'locate-overflow': {
+        const [cardId, region] = String(id).split('|')
+        const target = this.board.goToRegion(cardId, region)
+        if (target) {
+          const title = this.board.card(cardId)?.querySelector('h3').textContent ?? cardId
+          this.announce('已定位 ' + title + ' 的内层横移区')
+        }
         break
+      }
       case 'export-quote': {
         const quote = quotation(this.getDesk(), current)
         if (quote) this.save('暂存引文', 'json', quote)

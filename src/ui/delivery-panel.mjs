@@ -100,13 +100,18 @@ function renderOverflow(document, value) {
   const root = el(document, 'section', { className: 'delivery-result', attrs: { 'data-result': 'overflow' } })
   root.append(el(document, 'h3', { text: '溢出定位 · 窗宽 ' + value.width + ' px' }))
   if (!value.spots.length) {
-    root.append(el(document, 'p', { className: 'muted', text: '未找到超出版心的展签。' }))
+    root.append(el(document, 'p', { className: 'muted', text: '未找到需要横向移动的内层区域。' }))
   }
   const list = el(document, 'ul', { className: 'decision-list' })
   for (const spot of value.spots) {
-    const item = el(document, 'li')
-    item.append(el(document, 'span', { text: spot.title + ' · ' + spot.pixels + ' px' }),
-      action(document, 'locate-overflow', '定位', 'button small quiet', { 'data-item': spot.id }))
+    const item = el(document, 'li', { attrs: { 'data-overflow': spot.ref } })
+    item.append(
+      el(document, 'span', {
+        text: spot.title + ' · ' + spot.regionLabel + ' · 横移 ' + spot.pixels +
+          ' px（区宽 ' + spot.clientWidth + ' / 内容 ' + spot.scrollWidth + '）'
+      }),
+      action(document, 'locate-overflow', '定位', 'button small quiet', { 'data-item': spot.ref })
+    )
     list.append(item)
   }
   root.append(list)

@@ -78,7 +78,10 @@ function createApp(root) {
     landmarks.refresh()
     showReport(ui, session.latest)
     showComparison(ui, session.comparison)
-    delivery.close()
+    // 溢出定位面板保持打开，由 DeliveryDesk 按新版面重测，
+    // 以便窄版/标准版切换后立即看到横移程度的实际变化；其余结果关闭。
+    if (delivery.result?.type !== 'overflow') delivery.close()
+    else delivery.refresh()
   }
 
   session = new PressSession({

@@ -61,7 +61,13 @@ function renderTable(document, card) {
   table.append(renderColumnHead(document, card.table.columns), rows)
   const window = el(document, 'div', {
     className: 'table-window',
-    attrs: { tabindex: 0, 'aria-label': card.title + ' · 表格', 'data-table-window': '' }
+    attrs: {
+      tabindex: 0,
+      'aria-label': card.title + ' · 表格',
+      'data-table-window': '',
+      'data-region': 'table',
+      'data-region-label': '表格横移区'
+    }
   })
   window.append(table)
   return window
@@ -71,7 +77,10 @@ function renderFold(document, fold) {
   if (!fold.expanded) {
     return el(document, 'p', { className: 'fold-placeholder', text: '校准附页已折起' })
   }
-  const unfolded = el(document, 'div', { className: 'fold-window', attrs: { 'data-fold': '' } })
+  const unfolded = el(document, 'div', {
+    className: 'fold-window',
+    attrs: { 'data-fold': '', 'data-region': 'fold', 'data-region-label': '展开附页区' }
+  })
   const rows = el(document, 'dl', { className: 'fold-rows' })
   for (const item of fold.rows) {
     rows.append(el(document, 'div', { className: 'fold-row' }))

@@ -59,10 +59,14 @@ export class PressBoard {
   update(edition, mode) {
     const previous = this.edition
     if (mode === 'rebuild' || !previous ||
-      previous.density !== edition.density ||
       !sameMembership(previous.lanes, edition.lanes)) {
       this.rebuild(edition)
       return
+    }
+    // 密度只是版面外观（窄版/标准版心），只切换表面属性，保留全部展签节点、
+    // 控件取值、焦点、选区与内层滚动现场，不触发整页重建。
+    if (previous.density !== edition.density) {
+      this.surface.dataset.density = edition.density
     }
     if (previous.title !== edition.title || previous.summary !== edition.summary) {
       this.surface.firstElementChild.replaceWith(renderHeading(this.document, edition))
@@ -111,5 +115,17 @@ export class PressBoard {
 
   goToId(id) {
     return this.goTo(this.card(id))
+  }
+
+  goToRegion(cardId, regionKey) {
+    const card = this.card(cardId)
+    if (!card) return null
+    if (card.hidden) this.setFilter('all')
+    const region = regionKey ?
+      card.querySelector('[data-region="' + regionKey + '"]') : null
+    const target = region ?? card
+    this.goTo(card)
+    target.focus?.({ preventScroll: true })
+    return target
   }
 }

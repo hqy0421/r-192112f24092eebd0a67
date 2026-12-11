@@ -8,6 +8,7 @@
     "start": "node tools/serve.mjs",
     "build": "node tools/build.mjs",
     "test": "node --test test/domain.test.mjs",
-    "test:browser": "node --test test/workbench.browser.mjs"
+    "test:browser": "node --test test/workbench.browser.mjs",
+    "test:overflow": "node --test test/compact-overflow.browser.mjs"
   }
 }
